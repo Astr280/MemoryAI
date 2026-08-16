@@ -1,0 +1,3 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { requireUser } from '@/lib/auth';
+export async function GET(request: NextRequest) { const {supabase,user,error}=await requireUser(); if(error)return error; const type=request.nextUrl.searchParams.get('type'); let query=supabase.from('memories').select('id,title,type,summary,tags(name),created_at').eq('user_id',user!.id).order('created_at',{ascending:false}).limit(50); if(type)query=query.eq('type',type); const {data, error:dbError}=await query; return dbError?NextResponse.json({error:dbError.message},{status:500}):NextResponse.json({memories:data}); }
